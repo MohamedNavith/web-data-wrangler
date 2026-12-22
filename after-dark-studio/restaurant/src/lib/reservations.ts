@@ -3,7 +3,9 @@ import { copy } from '../content'
 
 const url = import.meta.env.VITE_SUPABASE_URL?.trim()
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
-export const supabase = url && anonKey ? createClient(url, anonKey) : null
+export const supabase = url && anonKey ? createClient(url, anonKey, {
+  auth: { detectSessionInUrl: import.meta.env.VITE_HASH_ROUTES !== 'true' },
+}) : null
 
 export type Sitting = typeof copy.times[number]
 export const tables = [

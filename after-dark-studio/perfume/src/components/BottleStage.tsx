@@ -76,7 +76,7 @@ export function BottleStage({ progress, liquid, text, onReady, image }: {
 
   return (
     <div className={styles.visual} ref={stage} data-3d={ready} aria-hidden="true">
-      <img ref={image} className={styles.still} src="/images/bottle.webp" width="577" height="860" alt={copy.imageAlt} fetchPriority="high" />
+      <img ref={image} className={styles.still} src={import.meta.env.BASE_URL + 'images/bottle.webp'} width="577" height="860" alt={copy.imageAlt} fetchPriority="high" />
       {capable && (
         <div className={styles.scene}>
           <SceneBoundary onError={fallback}>

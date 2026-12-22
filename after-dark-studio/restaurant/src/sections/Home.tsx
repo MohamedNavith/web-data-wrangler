@@ -5,6 +5,8 @@ import { gsap, ScrollTrigger, useGSAP, useReveals } from '../motion/system'
 import { fullMotion, motion } from '../motion/tokens'
 import styles from '../styles/story.module.css'
 
+const imageDirectory = import.meta.env.BASE_URL + 'images/'
+
 export default function Home() {
   const scope = useRef<HTMLDivElement>(null)
   const door = useRef<HTMLElement>(null)
@@ -103,13 +105,14 @@ export default function Home() {
         </div>
         <div className={styles.doorCopy} data-door-copy="">
           <h1 id="door-title">{copy.opener}</h1>
-          <a className={styles.scroll} href="#room">{copy.scroll}<span aria-hidden="true">↓</span></a>
+          <Link className={styles.scroll} to="/#room">{copy.scroll}<span aria-hidden="true">↓</span></Link>
         </div>
       </section>
 
       <section className={styles.room} id="room" ref={room} aria-labelledby="room-title">
         <div className={styles.roomImage} data-window-layer="">
-          <img src="/images/room.webp" srcSet="/images/room-small.webp 840w, /images/room.webp 1672w" sizes="100vw"
+          <img src={imageDirectory + 'room.webp'}
+            srcSet={imageDirectory + 'room-small.webp 840w, ' + imageDirectory + 'room.webp 1672w'} sizes="100vw"
             alt={copy.roomAlt} width="1672" height="941" loading="lazy" />
         </div>
         <div className={styles.tableLayer} data-table-layer="" aria-hidden="true" />
@@ -123,7 +126,7 @@ export default function Home() {
         <ol className={styles.courseList}>
           {courses.map((course) => (
             <li data-course="" className={styles.course} key={course.name}>
-              <figure className={styles.plate}><img src={'/images/' + course.image + '.webp'} width="512" height="512"
+              <figure className={styles.plate}><img src={imageDirectory + course.image + '.webp'} width="512" height="512"
                 alt={course.alt} loading="lazy" /></figure>
               <div className={styles.courseCopy} data-course-copy=""><h3>{course.name}</h3><p>{course.line}</p></div>
             </li>

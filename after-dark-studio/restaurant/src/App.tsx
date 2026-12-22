@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef, useState } from 'react'
-import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import { copy } from './content'
 import { gsap, ScrollTrigger, useGSAP, useSmoothScroll } from './motion/system'
 import { fullMotion, motion } from './motion/tokens'
@@ -51,7 +51,11 @@ function Restaurant() {
 
   return (
     <div className={styles.site} ref={root} data-home={shown.pathname === '/'}>
-      <a className={styles.skip} href="#main">{copy.skip}</a>
+      <a className={styles.skip} href="#main" onClick={(event) => {
+        event.preventDefault()
+        main.current?.focus()
+        main.current?.scrollIntoView()
+      }}>{copy.skip}</a>
       <header className={styles.header}>
         <Link to="/" className={styles.brand} aria-label={copy.home}>{copy.brand}</Link>
         <nav aria-label={copy.brand}>
@@ -81,5 +85,6 @@ function Restaurant() {
 }
 
 export default function App() {
-  return <BrowserRouter><Restaurant /></BrowserRouter>
+  const Router = import.meta.env.VITE_HASH_ROUTES === 'true' ? HashRouter : BrowserRouter
+  return <Router><Restaurant /></Router>
 }

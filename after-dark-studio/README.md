@@ -44,6 +44,14 @@ Nocturne runs at [localhost:5173](http://localhost:5173). The Last Table runs at
 
 The date is the service night in UTC. The `00:30` and `01:30` sittings occur on the following calendar day. The database prevents simultaneous bookings for the same table, service night, and sitting. Ticket links work for anyone who has the full code. Treat them as private links.
 
+## GitHub Pages
+
+[Open After Dark Studio](https://mohamednavith.github.io/web-data-wrangler/) to reach both sites. [Nocturne](https://mohamednavith.github.io/web-data-wrangler/perfume/) and [The Last Table](https://mohamednavith.github.io/web-data-wrangler/restaurant/) are built separately and published together by the repository's GitHub Pages workflow.
+
+The hosted restaurant uses hash URLs for [reservations](https://mohamednavith.github.io/web-data-wrangler/restaurant/#/reserve), tickets, and [staff sign-in](https://mohamednavith.github.io/web-data-wrangler/restaurant/#/admin) so direct links refresh on static hosting. Local and Vercel builds keep the regular routes.
+
+The Pages workflow reads the repository variables `LAST_TABLE_SUPABASE_URL` and `LAST_TABLE_SUPABASE_PUBLISHABLE_KEY`. These supply the project's public browser credentials. The deployment artifact contains only the two compiled sites and their landing page.
+
 ## Deploy on Vercel
 
 Import the repository into Vercel twice. For the `web-data-wrangler` repository, use **`after-dark-studio/perfume`** and **`after-dark-studio/restaurant`** as the respective Root Directories. If this folder becomes its own repository, use **`perfume`** and **`restaurant`**.

@@ -64,7 +64,7 @@ export function Ingredients() {
         <div className={styles.ingredientStrip} ref={strip} data-cursor="drag">
           {ingredients.map((item) => (
             <article className={styles.ingredient} key={item.image}>
-              <div className={styles.crop} data-image=""><img src={'/images/' + item.image + '.webp'} width="506" height="506" draggable={false} alt={item.alt} loading="lazy" /></div>
+              <div className={styles.crop} data-image=""><img src={import.meta.env.BASE_URL + 'images/' + item.image + '.webp'} width="506" height="506" draggable={false} alt={item.alt} loading="lazy" /></div>
               <h3>{item.name}</h3>
               <p>{item.line}</p>
             </article>

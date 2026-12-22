@@ -38,7 +38,7 @@ export function Preloader({ asset }: { asset: HTMLImageElement | null }) {
     })
     void document.fonts.load('400 2rem Cormorant Garamond').then(track, track)
     const image = asset ?? new Image()
-    if (!asset) image.src = '/images/bottle.webp'
+    if (!asset) image.src = import.meta.env.BASE_URL + 'images/bottle.webp'
     void image.decode().then(track, track)
     const timeout = window.setTimeout(close, 1450)
     return () => { active = false; clearTimeout(timeout) }
