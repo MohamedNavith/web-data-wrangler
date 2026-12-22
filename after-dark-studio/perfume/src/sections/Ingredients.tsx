@@ -17,9 +17,16 @@ export function Ingredients() {
       const move = gsap.to(track, {
         x: () => -distance(), ease: motion.scroll.ease,
         scrollTrigger: {
-          trigger: section, pin: true, start: 'center center', end: () => '+=' + distance(),
-          scrub: motion.scroll.scrub, invalidateOnRefresh: true,
+          trigger: section, pin: true, start: 'top top', end: () => '+=' + distance(),
+          scrub: motion.scroll.scrub, invalidateOnRefresh: true, refreshPriority: 1,
         },
+      })
+      const crops = Array.from(track.querySelectorAll<HTMLElement>('[data-image]'))
+      gsap.from(crops, {
+        clipPath: 'inset(100% 0 0)',
+        ...motion.image,
+        stagger: 0.08,
+        scrollTrigger: { trigger: section, start: 'top 85%', once: true },
       })
       track.querySelectorAll('img').forEach((image) => {
         gsap.fromTo(image, { xPercent: -7 }, {
@@ -60,11 +67,11 @@ export function Ingredients() {
   return (
     <section id="notes" className={styles.ingredients} ref={scope} aria-labelledby="ingredients-heading">
       <h2 id="ingredients-heading" data-reveal="lines">{copy.notes}</h2>
-      <div className={styles.ingredientWindow} ref={windowRef}>
+      <div className={styles.ingredientWindow} ref={windowRef} data-horizontal="">
         <div className={styles.ingredientStrip} ref={strip} data-cursor="drag">
           {ingredients.map((item) => (
             <article className={styles.ingredient} key={item.image}>
-              <div className={styles.crop} data-image=""><img src={import.meta.env.BASE_URL + 'images/' + item.image + '.webp'} width="506" height="506" draggable={false} alt={item.alt} loading="lazy" /></div>
+              <div className={styles.crop} data-image=""><img src={import.meta.env.BASE_URL + 'images/' + item.image + '.webp'} width="506" height="506" draggable={false} alt={item.alt} loading="lazy" decoding="async" /></div>
               <h3>{item.name}</h3>
               <p>{item.line}</p>
             </article>

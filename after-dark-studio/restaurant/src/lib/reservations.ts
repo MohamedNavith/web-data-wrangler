@@ -3,9 +3,17 @@ import { copy } from '../content'
 
 const url = import.meta.env.VITE_SUPABASE_URL?.trim()
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
-export const supabase = url && anonKey ? createClient(url, anonKey, {
-  auth: { detectSessionInUrl: import.meta.env.VITE_HASH_ROUTES !== 'true' },
-}) : null
+function createSupabase() {
+  if (!url || !anonKey || !/^https?:\/\//i.test(url)) return null
+  try {
+    return createClient(url, anonKey, {
+      auth: { detectSessionInUrl: import.meta.env.VITE_HASH_ROUTES !== 'true' },
+    })
+  } catch {
+    return null
+  }
+}
+export const supabase = createSupabase()
 
 export type Sitting = typeof copy.times[number]
 export const tables = [

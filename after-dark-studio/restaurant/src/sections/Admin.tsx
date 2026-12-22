@@ -78,6 +78,7 @@ function Service({ session }: { session: Session }) {
         : current.error ? <p role="alert">{wording.failed} <button className={styles.secondary} onClick={refresh}>{copy.booking.retry}</button></p>
         : <>
           <div className={styles.stats}>
+            <p><strong>{sitting}</strong> {copy.booking.sitting}</p>
             <p><strong>{covers}</strong> {wording.covers}</p>
             <p><strong>{tables.length - taken.size}</strong> {wording.free}</p>
           </div>

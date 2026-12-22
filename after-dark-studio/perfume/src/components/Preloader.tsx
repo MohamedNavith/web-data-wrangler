@@ -4,12 +4,19 @@ import { gsap, useGSAP } from '../motion/system'
 import { motion } from '../motion/tokens'
 import styles from '../styles/site.module.css'
 
+function readIntroSeen() {
+  try { return Boolean(sessionStorage.getItem('nocturne-intro')) } catch { return false }
+}
+function markIntroSeen() {
+  try { sessionStorage.setItem('nocturne-intro', '1') } catch {}
+}
+
 export function Preloader({ asset }: { asset: HTMLImageElement | null }) {
   const container = useRef<HTMLDivElement>(null)
   const fill = useRef<HTMLSpanElement>(null)
   const count = useRef<HTMLSpanElement>(null)
   useGSAP((_context, contextSafe) => {
-    if (sessionStorage.getItem('nocturne-intro') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (readIntroSeen() || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       gsap.set(container.current, { display: 'none' })
       return
     }
@@ -25,7 +32,7 @@ export function Preloader({ asset }: { asset: HTMLImageElement | null }) {
     const close = contextSafe!(() => {
       if (!active || exitStarted) return
       exitStarted = true
-      gsap.timeline({ onComplete: () => sessionStorage.setItem('nocturne-intro', '1') })
+      gsap.timeline({ onComplete: markIntroSeen })
         .to(loading, { value: 100, duration: 0.18, onUpdate: render, overwrite: true })
         .to('[data-sheet]', { yPercent: -103, ...motion.transition, duration: 0.65, stagger: 0.07 })
         .set(container.current, { display: 'none' })

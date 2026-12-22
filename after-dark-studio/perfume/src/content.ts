@@ -17,6 +17,7 @@ export const copy = {
     { label: 'What time of night feels like yours?', options: ['Dusk', 'Midnight', 'Before dawn'] },
   ],
   reveal: 'Reveal my fragrance',
+  quizError: 'Select one option for each question.',
   result: 'Your fragrance',
   fiction: 'Nocturne is a fictional fragrance house.',
   imageAlt: 'Nocturne perfume in a heavy glass bottle with a dark metal cap',

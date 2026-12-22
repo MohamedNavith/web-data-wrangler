@@ -21,17 +21,29 @@ export function useSeatChanges(onChange: () => void) {
   useEffect(() => {
     if (!supabase) return
     const client = supabase
+    let subscribedOnce = false
     const channel = client.channel('seats-' + crypto.randomUUID())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'seat_status' }, onChange)
-      .subscribe((status) => { if (status === 'SUBSCRIBED') onChange() })
-    return () => { void client.removeChannel(channel) }
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          if (subscribedOnce) onChange()
+          subscribedOnce = true
+        }
+      })
+    window.addEventListener('online', onChange)
+    return () => {
+      window.removeEventListener('online', onChange)
+      void client.removeChannel(channel)
+    }
   }, [onChange])
 }
 
-export const getSeatStatus = async (date: string, sitting: Sitting, signal: AbortSignal) => {
+export const getSeatStatus = async (date: string, sitting: Sitting, signal?: AbortSignal) => {
   if (!supabase) return []
-  const { data, error } = await supabase.from('seat_status')
-    .select('table_id').eq('booking_date', date).eq('slot', sitting).abortSignal(signal)
+  let query = supabase.from('seat_status')
+    .select('table_id').eq('booking_date', date).eq('slot', sitting)
+  if (signal) query = query.abortSignal(signal)
+  const { data, error } = await query
   if (error) throw error
   return data.map(({ table_id }) => table_id as number)
 }

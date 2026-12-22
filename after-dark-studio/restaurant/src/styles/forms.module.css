@@ -6,7 +6,7 @@
 .steps li span { color:var(--gold) }
 .steps li[aria-current="step"] { border-color:var(--gold); font-weight:700 }
 .steps li[data-past="true"] { color:var(--gold) }
-.panel,.adminPanel { width:min(100%,46rem); margin:auto; padding:clamp(1rem,3.25vw,2.9rem); background:color-mix(in srgb,var(--wine) 37%,var(--navy)); border:1px solid var(--rule) }
+.panel,.adminPanel { width:min(100%,46rem); margin:auto; padding:clamp(1rem,3.25vw,2.9rem); background:color-mix(in srgb,var(--wine) 37%,var(--navy)); border:1px solid var(--rule); overflow-x:clip }
 .adminPanel { width:min(100%,76rem) }
 .panel h2,.adminPanel h2,.dialog h2 { font:400 clamp(1.85rem,4.5vw,3.3rem)/1 var(--display); letter-spacing:-.03em; margin:0 0 1.25rem }
 .panel p,.adminPanel p { margin-bottom:.75rem }
@@ -34,7 +34,10 @@
 .tableShape > circle,.tableShape > rect { stroke:var(--gold); stroke-width:1.4; fill:var(--navy); }
 .tableShape[data-state="free"] > :is(circle,rect) { animation:pulse 3.8s ease-in-out infinite }
 @keyframes pulse { 50% { opacity:.65 } }
-.tableShape text { fill:var(--linen); font:500 14px var(--body); pointer-events:none }
+.tableShape text { fill:var(--linen); font:500 13px var(--body); pointer-events:none }
+.tableShape .tableCap { fill:var(--gold); font:500 9.5px var(--body); opacity:.9 }
+.tableShape[data-state="selected"] .tableCap { fill:var(--navy) }
+.roomCue { fill:var(--gold); font:600 9px var(--body); text-transform:uppercase; letter-spacing:.16em; opacity:.78 }
 .tableShape[role="button"]:not([aria-disabled="true"]) { cursor:pointer }
 .tableShape[data-state="selected"] > :is(circle,rect) { fill:var(--gold) }
 .tableShape[data-state="selected"] text { fill:var(--navy) }
@@ -54,7 +57,7 @@
 .tableList button:disabled { opacity:.55 }
 .tableList button small { display:block }
 .ticketArea { display:grid; gap:1.1rem; justify-items:start; perspective:850px }
-.ticket { position:relative; width:100%; padding:clamp(1rem,4.5vw,3.1rem); overflow:hidden; text-align:center; color:var(--wine);
+.ticket { position:relative; width:100%; padding:clamp(1rem,4.5vw,3.1rem); overflow:hidden; text-align:center; color:var(--wine); backface-visibility:hidden;
   background:linear-gradient(124deg,var(--gold),var(--linen) 47%,var(--gold)); outline:1px solid var(--wine); outline-offset:-8px }
 .ticket .ticketBrand { font:400 clamp(2rem,6vw,4rem)/1 var(--display) }
 .ticket h2 { font:500 clamp(1.5rem,4vw,2.8rem)/1.05 var(--body); margin:1.45rem 0 .5rem; overflow-wrap:anywhere }

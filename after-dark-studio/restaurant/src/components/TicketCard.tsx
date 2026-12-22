@@ -1,12 +1,15 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { copy } from '../content'
 import { formatDate, type Ticket } from '../lib/reservations'
-import { Flip, gsap, useGSAP } from '../motion/system'
 import { fullMotion, motion } from '../motion/tokens'
 import styles from '../styles/forms.module.css'
 
 async function downloadTicket(ticket: Ticket) {
-  await document.fonts.ready
+  await Promise.all([
+    document.fonts.ready,
+    document.fonts.load('400 76px Italiana').catch(() => undefined),
+    document.fonts.load('500 50px Inter').catch(() => undefined),
+  ])
   const canvas = document.createElement('canvas')
   canvas.width = 1200
   canvas.height = 760
@@ -51,18 +54,33 @@ async function downloadTicket(ticket: Ticket) {
 
 export default function TicketCard({ ticket, animate = false }: { ticket: Ticket; animate?: boolean }) {
   const card = useRef<HTMLElement>(null)
-  useGSAP(() => {
-    if (!animate) return
-    if (!matchMedia(fullMotion).matches) {
-      gsap.from(card.current, { opacity: 0, duration: 0.35 })
-      return
+  useEffect(() => {
+    if (!animate || !card.current) return
+    let killed = false
+    let cleanup: (() => void) | undefined
+    void import('../motion/system').then(({ gsap }) => {
+      if (killed || !card.current) return
+      const ctx = gsap.context(() => {
+        if (!matchMedia(fullMotion).matches) {
+          gsap.from(card.current, { opacity: 0, duration: 0.35 })
+          return
+        }
+        gsap.timeline()
+          .fromTo(
+            card.current,
+            { scale: 0.9, rotationY: -72, opacity: 0.15, transformPerspective: 820, transformOrigin: 'center center' },
+            { scale: 1, rotationY: 0, opacity: 1, ...motion.transition },
+            0,
+          )
+          .to('[data-foil]', { xPercent: 255, ...motion.transition }, 0.12)
+      }, card)
+      cleanup = () => ctx.revert()
+    })
+    return () => {
+      killed = true
+      cleanup?.()
     }
-    const initial = Flip.getState(card.current!)
-    gsap.set(card.current, { scale: .86, rotationY: -94, opacity: 0.25, transformPerspective: 820 })
-    const timeline = gsap.timeline()
-    timeline.add(Flip.to(initial, { ...motion.transition, scale: true }), 0)
-    timeline.to('[data-foil]', { xPercent: 255, ...motion.transition }, 0.12)
-  }, { scope: card, dependencies: [animate, ticket.code], revertOnUpdate: true })
+  }, [animate, ticket.code])
   return (
     <div className={styles.ticketArea}>
       <article ref={card} className={styles.ticket}>

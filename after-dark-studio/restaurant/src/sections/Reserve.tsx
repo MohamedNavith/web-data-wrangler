@@ -38,12 +38,12 @@ export default function Reserve() {
   useSeatChanges(refresh)
   useEffect(() => {
     if (!supabase || !online || invalidDate) return
-    const request = new AbortController()
-    void getSeatStatus(date, sitting, request.signal).then(
-      (occupied) => { if (!request.signal.aborted) setAvailability({ key: requestedKey, taken: occupied, error: false }) },
-      () => { if (!request.signal.aborted) setAvailability({ key: requestedKey, taken: [], error: true }) },
+    let cancelled = false
+    void getSeatStatus(date, sitting).then(
+      (occupied) => { if (!cancelled) setAvailability({ key: requestedKey, taken: occupied, error: false }) },
+      () => { if (!cancelled) setAvailability({ key: requestedKey, taken: [], error: true }) },
     )
-    return () => request.abort()
+    return () => { cancelled = true }
   }, [date, sitting, requestedKey, version, online, invalidDate])
 
   useEffect(() => {
@@ -138,6 +138,7 @@ export default function Reserve() {
               {copy.times.map((time) => <label key={time}><input type="radio" name="sitting" value={time} checked={sitting === time}
                 onChange={() => { setSitting(time); setSelected(null) }} /><span>{time}</span></label>)}
             </fieldset>
+            {invalidDate && <p role="alert" className={styles.notice}>{wording.dateRange}</p>}
             <div className={styles.actions}><button type="submit" className={styles.primary} disabled={nextDisabled}>{wording.continue} <span aria-hidden="true">↗</span></button></div>
           </form>
         )}

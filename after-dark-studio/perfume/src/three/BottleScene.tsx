@@ -31,15 +31,16 @@ function Bottle({ progress, active, liquid, text, ready }: SceneProps) {
   const compact = size.width < 768
   const labelTexture = useMemo(() => {
     const canvas = document.createElement('canvas')
-    canvas.width = 512
-    canvas.height = 256
+    canvas.width = 768
+    canvas.height = 384
     const ctx = canvas.getContext('2d')!
     ctx.textAlign = 'center'
     ctx.fillStyle = '#F2EBDD'
-    ctx.font = '54px Georgia'
-    ctx.fillText(copy.brand, 256, 126)
-    ctx.globalAlpha = 0.55
-    ctx.fillRect(206, 148, 100, 2)
+    ctx.font = '400 78px "Cormorant Garamond", Georgia, serif'
+    ctx.fillText(copy.brand, 384, 188)
+    ctx.globalAlpha = 0.6
+    ctx.fillStyle = '#E0B46C'
+    ctx.fillRect(304, 218, 160, 2)
     const texture = new THREE.CanvasTexture(canvas)
     texture.colorSpace = THREE.SRGBColorSpace
     return texture
@@ -105,11 +106,11 @@ function Bottle({ progress, active, liquid, text, ready }: SceneProps) {
     const tilt = THREE.MathUtils.degToRad(8) / Math.max(1, pointer.current.length())
     bottle.current.rotation.x = THREE.MathUtils.damp(bottle.current.rotation.x, pointer.current.y * tilt, 5, dt)
     bottle.current.rotation.y = rotation + THREE.MathUtils.damp(bottle.current.rotation.y - rotation, pointer.current.x * tilt, 13, dt)
-    bottle.current.position.x = (compact ? 0 : 0.21) * (1 - ease(t, 0, 0.2))
-    bottle.current.position.y = -0.13 - open * 0.18
+    bottle.current.position.x = 0
+    bottle.current.position.y = -0.10 - open * 0.52
     bottle.current.scale.setScalar(compact ? 0.74 : 1)
-    camera.position.z = 7.1 - closeup * (compact ? 0.55 : 1.03)
-    cap.current.position.y = 1.27 + open * (0.8 + Math.sin(seconds * 1.9) * 0.055)
+    camera.position.z = 7.1 - closeup * (compact ? 0.45 : 0.72)
+    cap.current.position.y = 1.27 + open * (0.46 + Math.sin(seconds * 1.9) * 0.04)
       - Math.sin(ease(t, .978, 1) * Math.PI * 2) * 0.025
     cap.current.rotation.z = open * Math.sin(seconds * 1.2) * 0.11
     mist.current.position.y = 1.12 + ((seconds * 0.24) % 0.6)
@@ -143,13 +144,15 @@ function Bottle({ progress, active, liquid, text, ready }: SceneProps) {
 
   return (
     <>
-      <ambientLight intensity={0.36} />
-      <directionalLight position={[3, 5, 4]} intensity={1.4} color="#F2EBDD" />
-      <Environment resolution={128}>
-        <Lightformer position={[-3, 1, 2]} rotation={[0, Math.PI / 3, 0]} scale={[2, 7, 1]} intensity={3.8} />
-        <Lightformer position={[3, 0, 0]} rotation={[0, -Math.PI / 2, 0]} scale={[1, 6, 1]} color="#C8893B" intensity={3.1} />
-        <Lightformer position={[0, 5, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[7, 2, 1]} intensity={2.4} />
-        <Lightformer position={[0, -3, 1]} rotation={[-Math.PI / 2, 0, 0]} scale={[4, 2, 1]} intensity={0.45} />
+      <ambientLight intensity={0.48} />
+      <directionalLight position={[3, 5, 4]} intensity={1.6} color="#F2EBDD" />
+      <directionalLight position={[-3, 2, -2]} intensity={0.95} color="#C8893B" />
+      <Environment resolution={256}>
+        <Lightformer position={[-3, 1, 2]} rotation={[0, Math.PI / 3, 0]} scale={[2.4, 7, 1]} intensity={4.2} />
+        <Lightformer position={[3, 0.5, 1]} rotation={[0, -Math.PI / 2, 0]} scale={[1.4, 6, 1]} color="#D69C4E" intensity={3.6} />
+        <Lightformer position={[0, 5, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[7, 2.5, 1]} intensity={3.0} />
+        <Lightformer position={[0, 1.4, -3]} scale={[5, 3, 1]} color="#F2EBDD" intensity={1.35} />
+        <Lightformer position={[0, -3, 1]} rotation={[-Math.PI / 2, 0, 0]} scale={[4, 2, 1]} intensity={0.65} />
       </Environment>
       <mesh position={[0, 0.23, -2.2]}>
         <planeGeometry args={[titleWidth, titleWidth * 430 / 2048]} />
@@ -157,14 +160,14 @@ function Bottle({ progress, active, liquid, text, ready }: SceneProps) {
       </mesh>
       <group ref={bottle}>
         <RoundedBox name="glass" args={[1.72, 2.35, 0.81]} radius={0.18} smoothness={4}>
-          <MeshTransmissionMaterial samples={compact ? 3 : 5} resolution={compact ? 128 : 256}
-            thickness={0.38} roughness={0.07} chromaticAberration={0.034} anisotropicBlur={0.08} ior={1.45} />
+          <MeshTransmissionMaterial samples={compact ? 4 : 6} resolution={compact ? 192 : 384}
+            thickness={0.18} roughness={0.05} chromaticAberration={0.018} anisotropicBlur={0.04} ior={1.28} />
         </RoundedBox>
         <RoundedBox args={[1.48, 1.21, 0.55]} position={[0, -.45, 0]} radius={0.096} smoothness={4}>
-          <meshPhysicalMaterial ref={fluid} color={liquid} metalness={0.17} roughness={0.19} clearcoat={1} />
+          <meshPhysicalMaterial ref={fluid} color={liquid} metalness={0.04} roughness={0.08} clearcoat={1} clearcoatRoughness={0.05} />
         </RoundedBox>
         <mesh ref={surface} geometry={wave} position={[0, .157, 0]}>
-          <meshPhysicalMaterial color={liquid} roughness={0.11} clearcoat={1} />
+          <meshPhysicalMaterial color={liquid} metalness={0.04} roughness={0.08} clearcoat={1} />
         </mesh>
         <mesh position={[0, 1.18, 0]}>
           <cylinderGeometry args={[.26, .31, .30, 32]} />
@@ -198,6 +201,7 @@ function Bottle({ progress, active, liquid, text, ready }: SceneProps) {
 export default function BottleScene(props: SceneProps) {
   return (
     <Canvas dpr={[1, 1.5]} frameloop="demand" camera={{ position: [0, 0, 7.1], fov: 36 }}
+      style={{ pointerEvents: 'none' }}
       gl={{ alpha: true, powerPreference: 'low-power', antialias: true }}>
       <Bottle {...props} />
     </Canvas>

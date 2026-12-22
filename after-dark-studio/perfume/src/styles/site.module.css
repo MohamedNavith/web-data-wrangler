@@ -1,4 +1,4 @@
-.site { background:var(--surface); color:var(--text); --rule:color-mix(in srgb,var(--text) 25%,transparent); --accent:color-mix(in srgb,var(--liquid) 56%,var(--text)); min-width:0 }
+.site { background:var(--surface); color:var(--text); --rule:color-mix(in srgb,var(--text) 25%,transparent); --accent:color-mix(in srgb,var(--liquid) 40%,var(--text)); min-width:0; overflow-x:clip }
 .skip { position:fixed; inset:1rem auto auto 1rem; z-index:30; background:var(--surface); color:var(--text); padding:.6rem 1rem; transform:translateY(-180%) }
 .skip:focus { transform:none }
 .header { position:absolute; z-index:5; top:0; left:var(--pad); right:var(--pad); height:5.2rem; display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); align-items:center; border-bottom:1px solid var(--rule) }
@@ -9,14 +9,15 @@
 .header nav a { text-decoration:none; padding:.65rem 0; transition:opacity .35s ease }
 .header nav a:hover { opacity:.67 }
 .intro { position:relative; isolation:isolate; background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--liquid) 17%,var(--surface)),transparent 61%) }
-.visual { position:sticky; top:0; height:100svh; margin-bottom:-100svh; z-index:2; display:grid; place-items:center; pointer-events:none }
+.visual { position:sticky; top:0; height:100svh; z-index:2; display:grid; place-items:center; pointer-events:none }
 .still { width:min(27vw, 378px); height:min(61svh, 620px); object-fit:contain; transform:translateY(3.5%); }
 .site[data-scent="1"] .still { filter:hue-rotate(285deg) saturate(.65) }
 .site[data-scent="2"] .still { filter:hue-rotate(154deg) saturate(.48) }
-.scene { position:absolute; inset:0; opacity:0; transition:opacity .35s ease }
+.scene { position:absolute; inset:0; opacity:0; transition:opacity .65s ease; pointer-events:none }
+.scene canvas { pointer-events:none !important }
 .visual[data-3d="true"] .scene { opacity:1 }
-.visual[data-3d="true"] .still { opacity:0; transition:opacity .35s ease }
-.hero { position:relative; min-height:100svh; display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); padding:0 var(--pad); align-items:center }
+.visual[data-3d="true"] .still { opacity:0; transition:opacity .65s ease }
+.hero { position:relative; margin-top:-100svh; min-height:100svh; display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); padding:0 var(--pad); align-items:center }
 .wordmark { grid-column:1/-1; text-align:center; font:400 var(--large)/.9 var(--display); letter-spacing:-.07em; padding-right:.07em; transform:translateY(-.15em); white-space:nowrap }
 .intro[data-ready="true"] .wordmark { opacity:0 }
 .heroBottom { position:absolute; z-index:3; bottom:clamp(1.5rem,5vh,4.25rem); inset-inline:var(--pad); display:grid; grid-template-columns:1fr auto 1fr; align-items:end; border-top:1px solid var(--rule); padding-top:1rem; gap:1rem }
@@ -26,25 +27,27 @@
 .heroScent { text-align:right; color:var(--accent) }
 .unveil { position:relative; z-index:3; display:grid; padding:var(--pad); min-height:100svh; align-items:start; pointer-events:none }
 .unveil h2 { width:max-content; border-bottom:1px solid var(--rule); padding-bottom:.7rem }
-.activeNotes { position:absolute; inset:36% var(--pad) auto auto; width:min(29vw,25rem) }
-.activeNotes > div { position:absolute; inset:0 0 auto 0; opacity:0; transform:translateY(.7rem); transition:transform .35s ease,opacity .35s ease }
-.activeNotes > div[data-active="true"] { opacity:1; transform:none }
-.activeNotes span { display:block; color:var(--accent); border-bottom:1px solid var(--rule); padding-bottom:.6rem }
+.activeNotes { position:absolute; inset:38% var(--pad) auto auto; width:min(28vw,24rem) }
+.activeNotes > div { position:absolute; inset:0 0 auto 0; opacity:0; transform:translateY(.55rem); transition:transform .16s ease,opacity .14s ease }
+.activeNotes > div[data-active="true"] { opacity:1; transform:none; transition:transform .35s ease .14s,opacity .3s ease .14s }
+.activeNotes span { position:relative; display:block; color:var(--accent); border-bottom:1px solid var(--rule); padding-bottom:.6rem }
+.activeNotes span::before { content:''; position:absolute; right:100%; bottom:-1px; width:clamp(2.5rem,7.5vw,7rem); height:1px; background:var(--rule); transform-origin:right center; transform:scaleX(0); transition:transform .35s ease .16s }
+.activeNotes > div[data-active="true"] span::before { transform:scaleX(1) }
 .activeNotes p { margin-top:.6rem; font:500 clamp(1.7rem,3vw,3rem)/1 var(--display) }
 .staticNotes { position:absolute; inline-size:1px; block-size:1px; clip-path:inset(50%); overflow:hidden }
 .collection,.ingredients,.atelier,.discover { padding:clamp(5rem,12vw,12rem) var(--pad) }
 .collection h2,.atelier h2 { color:var(--accent); margin-bottom:2.8rem }
 .collection button { appearance:none; background:transparent; text-align:left; width:100%; border:0; border-top:1px solid var(--rule); display:grid; grid-template-columns:clamp(1.7rem,6vw,7rem) 1fr auto; align-items:center; gap:1rem; padding:clamp(.85rem,2vw,1.8rem) 0; font:400 clamp(2.35rem,8.1vw,8rem)/.94 var(--display); letter-spacing:-.05em; transition:opacity .35s ease }
 .collection button:last-child { border-bottom:1px solid var(--rule) }
-.collection button:not([aria-pressed="true"]):not(:hover):not(:focus-visible) { opacity:.68 }
+.collection button:not([aria-pressed="true"]):not(:hover):not(:focus-visible) { opacity:.76 }
 .collection button > :last-child { font:400 clamp(1.3rem,3vw,3rem)/1 var(--body); opacity:0; transform:translate(-.5rem,.5rem); transition:transform .35s ease,opacity .35s ease }
 .collection button:hover > :last-child,.collection button:focus-visible > :last-child,.collection button[aria-pressed="true"] > :last-child { opacity:1; transform:none }
 .swatch { width:.58rem; aspect-ratio:1; background:var(--sample); border-radius:50%; margin-left:1px }
 .collectionNotes,.staticNotes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; margin-top:1.6rem }
 .collectionNotes dd,.staticNotes dd { margin-top:.3rem; font:500 clamp(1.3rem,2.3vw,2rem)/1.05 var(--display) }
 .collectionNotes dt,.staticNotes dt { color:var(--accent) }
-.ingredients { border-block:1px solid var(--rule) }
-.ingredients h2,.discover h2 { font:400 clamp(3.15rem,8.5vw,8rem)/.86 var(--display); letter-spacing:-.045em; margin-bottom:clamp(2rem,4vw,4rem) }
+.ingredients { border-block:1px solid var(--rule); padding-block:clamp(3.5rem,6vw,6rem) }
+.ingredients h2,.discover h2 { font:400 clamp(3.15rem,8.5vw,8rem)/.96 var(--display); letter-spacing:-.045em; margin-bottom:clamp(2rem,4vw,4rem); padding-bottom:.06em }
 .ingredientWindow { overflow:clip }
 .ingredientStrip { display:grid; grid-auto-flow:column; grid-auto-columns:min(38vw, 37rem); gap:clamp(1.5rem,3.8vw,3.8rem); position:relative }
 .ingredient { padding-bottom:1rem }
@@ -66,19 +69,20 @@
 .answer input:checked + span { background:var(--text); color:var(--surface) }
 .answer input:focus-visible + span { outline:2px solid var(--text); outline-offset:3px }
 .discoverButton { background:var(--text); color:var(--surface); border:1px solid var(--text); padding:.68rem .9rem .68rem 1.15rem; display:inline-flex; gap:1rem; align-items:center }
+.quizError { margin-top:.75rem; color:var(--accent); font-size:.92rem }
 .result { margin-top:.85rem; min-height:1.6em }
 .footer { border-top:1px solid var(--rule); padding:1rem var(--pad) 0; overflow:hidden }
 .footer p { color:var(--accent) }
-.footer div[aria-hidden] { font:400 min(16.5vw,17rem)/.76 var(--display); letter-spacing:-.068em; text-align:center; padding:.25em .08em .12em 0; white-space:nowrap }
+.footer div[aria-hidden] { font:400 min(16.5vw,17rem)/.84 var(--display); letter-spacing:-.068em; text-align:center; padding:.22em .08em .12em 0; white-space:nowrap }
 .preloader { position:fixed; inset:0; z-index:25; pointer-events:none; color:var(--ivory) }
 .loadSheet { position:absolute; inset:0 49.9% 0 0; background:var(--ink) }
 .loadSheet + .loadSheet { inset:0; background:transparent; display:grid; place-items:center }
 .loadSheet + .loadSheet::before { content:''; position:absolute; inset:0 0 0 49.9%; background:var(--ink) }
 .outline { position:relative; font:400 clamp(3rem,13vw,12rem)/.9 var(--display); letter-spacing:-.07em; color:transparent; -webkit-text-stroke:1px var(--amber) }
-.outline span { position:absolute; inset:0; color:var(--amber); clip-path:inset(100% 0 0) }
+.outline span { position:absolute; inset:0; color:var(--amber); -webkit-text-stroke:1px var(--amber); clip-path:inset(100% 0 0) }
 .counter { position:absolute; bottom:8vh; left:50%; transform:translateX(-50%); color:var(--amber) }
 .wipe { position:fixed; width:100%; height:100%; top:0; left:0; visibility:hidden; z-index:20; pointer-events:none }
-.cursor { position:fixed; z-index:24; inset:0; pointer-events:none; opacity:0; transition:opacity .35s ease; display:none }
+.cursor { position:fixed; z-index:24; inset:0; overflow:clip; pointer-events:none; opacity:0; transition:opacity .35s ease; display:none }
 .cursor[data-live="true"] { opacity:1 }
 .cursor span { position:absolute; top:0; left:0; translate:-50% -50%; border-radius:50%; color:var(--text); }
 .cursor span:first-child { width:5px; height:5px; background:var(--accent) }
@@ -99,12 +103,13 @@
   .header nav { grid-column:2/-1; gap:.8rem }
   .header nav a { font-size:.55rem; letter-spacing:.105em }
   .brand { font-size:2.25rem }
-  .still { width:min(63vw,320px); height:52svh }
-  .wordmark { font-size:clamp(3.05rem,16.2vw,7.2rem) }
+  .still { width:min(56vw,280px); height:48svh }
+  .wordmark { font-size:clamp(2.85rem,15.6vw,7.2rem) }
   .heroBottom { grid-template-columns:1fr auto; gap:.4rem .8rem }
   .heroScent { grid-column:1; grid-row:2; text-align:left }
   .scrollCue { grid-column:2; grid-row:1/3; align-self:center; font-size:.58rem }
   .activeNotes { inset:auto var(--pad) 11svh auto; width:min(80vw,15rem) }
+  .activeNotes span::before { display:none }
   .discover h2,.discover form { grid-column:1/-1 }
   .ingredientStrip { grid-template-columns:1fr }
   .collection button { grid-template-columns:1rem 1fr auto; gap:.35rem }
@@ -112,6 +117,7 @@
 @media (prefers-reduced-motion:reduce) {
   .intro { display:block }
   .visual { position:absolute; inset:0 0 auto; margin:0 }
+  .hero { margin-top:0 }
   .unveil { min-height:auto; padding-block:4rem; background:var(--surface) }
   .staticNotes { position:static; clip-path:none; inline-size:auto; block-size:auto }
   .activeNotes,.preloader { display:none }

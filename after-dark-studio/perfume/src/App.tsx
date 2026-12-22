@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react'
 import { copy, scents } from './content'
-import { useReveals, useSmoothScroll, useGSAP, gsap } from './motion/system'
+import { useReveals, useSmoothScroll, useGSAP, gsap, ScrollTrigger } from './motion/system'
 import { fullMotion, motion } from './motion/tokens'
 import { drawLiquid } from './lib/theme'
 import { BottleStage } from './components/BottleStage'
@@ -16,11 +16,14 @@ export default function App() {
   const effect = useRef<HTMLCanvasElement>(null)
   const solid = useRef<HTMLDivElement>(null)
   const progress = useRef(0)
-  const busy = useRef(false)
+  const targetScent = useRef(0)
+  const wipeTimeline = useRef<gsap.core.Timeline | null>(null)
+  const wipeCleanup = useRef<(() => void) | null>(null)
   const [chosen, setChosen] = useState(0)
   const [note, setNote] = useState(-1)
   const [ready, setReady] = useState(false)
   const [result, setResult] = useState<number | null>(null)
+  const [quizError, setQuizError] = useState(false)
   const sceneReady = useCallback((value: boolean) => setReady(value), [])
   const scent = scents[chosen]
   useSmoothScroll()
@@ -40,17 +43,29 @@ export default function App() {
         },
         scrollTrigger: {
           trigger: stage.current, pin: true, start: 'top top', end: '+=400%',
-          scrub: motion.scroll.scrub, invalidateOnRefresh: true,
+          scrub: motion.scroll.scrub, invalidateOnRefresh: true, refreshPriority: 2,
         },
       })
+      ScrollTrigger.refresh()
       return () => { progress.current = 0; setNote(-1) }
     })
     return () => media.revert()
   }, { scope: root })
 
   const choose = contextSafe((index: number, event?: MouseEvent<HTMLButtonElement>) => {
-    if (index === chosen || busy.current) return
+    if (index === targetScent.current) return
+    targetScent.current = index
+    if (wipeTimeline.current) {
+      wipeTimeline.current.kill()
+      wipeTimeline.current = null
+    }
+    wipeCleanup.current?.()
+    wipeCleanup.current = null
+    const canvas = effect.current
+    const overlay = solid.current
     if (!matchMedia(fullMotion).matches) {
+      if (canvas) gsap.set(canvas, { visibility: 'hidden', opacity: 0 })
+      if (overlay) gsap.set(overlay, { visibility: 'hidden', opacity: 0 })
       setChosen(index)
       return
     }
@@ -58,24 +73,29 @@ export default function App() {
     const fromPointer = event && event.detail > 0
     const x = fromPointer ? event.clientX : button ? button.left + button.width / 2 : innerWidth / 2
     const y = fromPointer ? event.clientY : button ? button.top + button.height / 2 : innerHeight / 2
-    const canvas = effect.current!
-    const overlay = solid.current!
     const color = scents[index].background
     const state = { progress: 0 }
-    const liquid = drawLiquid(canvas, color, x, y)
-    busy.current = true
-    const finish = () => {
+    const liquid = canvas ? drawLiquid(canvas, color, x, y) : null
+    const cleanup = () => {
       liquid?.cleanup()
-      busy.current = false
+      wipeCleanup.current = null
     }
-    const timeline = gsap.timeline({ onComplete: finish, onInterrupt: finish })
-    if (liquid) {
+    wipeCleanup.current = cleanup
+    const finish = () => {
+      cleanup()
+      wipeTimeline.current = null
+    }
+    const timeline = gsap.timeline({ onComplete: finish })
+    wipeTimeline.current = timeline
+    if (liquid && canvas) {
+      if (overlay) gsap.set(overlay, { visibility: 'hidden', opacity: 0 })
       timeline.set(canvas, { visibility: 'visible', opacity: 1 })
         .to(state, { progress: 1, duration: .62, ease: motion.transition.ease, onUpdate: () => liquid.render(state.progress) })
         .call(() => setChosen(index))
         .to(canvas, { opacity: 0, duration: .58, ease: motion.transition.ease })
         .set(canvas, { visibility: 'hidden' })
-    } else {
+    } else if (overlay) {
+      if (canvas) gsap.set(canvas, { visibility: 'hidden', opacity: 0 })
       overlay.style.background = color
       overlay.style.clipPath = 'circle(0px at ' + x + 'px ' + y + 'px)'
       timeline.set(overlay, { visibility: 'visible', opacity: 1 })
@@ -83,12 +103,19 @@ export default function App() {
         .call(() => setChosen(index))
         .to(overlay, { opacity: 0, duration: .58, ease: motion.transition.ease })
         .set(overlay, { visibility: 'hidden' })
+    } else {
+      setChosen(index)
+      finish()
     }
   })
   const recommend = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (busy.current) return
     const answers = new FormData(event.currentTarget)
+    if (copy.questions.some((_, index) => answers.get(String(index)) === null)) {
+      setQuizError(true)
+      return
+    }
+    setQuizError(false)
     const values = copy.questions.map((_, index) => Number(answers.get(String(index))))
     const scores = scents.map((_, scentIndex) => values.filter((value) => value === scentIndex).length)
     const winners = scores.map((score, index) => score === Math.max(...scores) ? index : -1)
@@ -164,19 +191,20 @@ export default function App() {
         </section>
         <section id="discover" className={styles.discover} aria-labelledby="discover-title">
           <h2 data-reveal="lines" id="discover-title">{copy.discover}</h2>
-          <form onSubmit={recommend}>
+          <form noValidate onSubmit={recommend}>
             {copy.questions.map((question, index) => (
               <fieldset key={question.label}>
                 <legend>{question.label}</legend>
                 {question.options.map((answer, option) => (
                   <label className={styles.answer} key={answer}>
-                    <input type="radio" name={String(index)} value={option} required />
+                    <input type="radio" name={String(index)} value={option} required onChange={() => setQuizError(false)} />
                     <span>{answer}</span>
                   </label>
                 ))}
               </fieldset>
             ))}
             <button type="submit" data-magnetic="" className={styles.discoverButton}>{copy.reveal}<span aria-hidden="true">↗</span></button>
+            {quizError && <p className={styles.quizError} role="alert">{copy.quizError}</p>}
             <p className={styles.result} aria-live="polite">{result !== null && <>{copy.result} <strong>{scents[result].name}</strong></>}</p>
           </form>
         </section>
