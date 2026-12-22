@@ -1,0 +1,84 @@
+.page { min-height:75svh; padding:clamp(2.8rem,7vw,7rem) var(--rail); background:radial-gradient(ellipse at 50% 0%,var(--wine),transparent 70%) }
+.pageIntro { text-align:center; margin-bottom:clamp(1.65rem,3vw,3.5rem) }
+.pageIntro h1 { font:400 clamp(3rem,8vw,7rem)/.93 var(--display); letter-spacing:-.047em; text-wrap:balance }
+.steps { list-style:none; display:grid; grid-template-columns:repeat(4,1fr); padding:0; gap:1rem; width:min(100%,46rem); margin:0 auto 2.25rem }
+.steps li { display:flex; gap:.52rem; align-items:center; color:var(--linen); border-bottom:1px solid var(--rule); padding-bottom:.55rem; font-size:.8rem }
+.steps li span { color:var(--gold) }
+.steps li[aria-current="step"] { border-color:var(--gold); font-weight:700 }
+.steps li[data-past="true"] { color:var(--gold) }
+.panel,.adminPanel { width:min(100%,46rem); margin:auto; padding:clamp(1rem,3.25vw,2.9rem); background:color-mix(in srgb,var(--wine) 37%,var(--navy)); border:1px solid var(--rule) }
+.adminPanel { width:min(100%,76rem) }
+.panel h2,.adminPanel h2,.dialog h2 { font:400 clamp(1.85rem,4.5vw,3.3rem)/1 var(--display); letter-spacing:-.03em; margin:0 0 1.25rem }
+.panel p,.adminPanel p { margin-bottom:.75rem }
+.field { display:grid; gap:.4rem; font-size:.92rem; margin:0 0 1rem }
+.field input,.field select { width:100%; min-width:0; padding:.63rem .7rem; border:1px solid var(--rule); border-radius:0; background:var(--navy); color:var(--linen) }
+.field input[aria-invalid="true"] { border-color:var(--gold) }
+.pills { border:0; margin:1.5rem 0; padding:0; display:flex; gap:.62rem; flex-wrap:wrap }
+.pills legend { margin-bottom:.5rem }
+.pills label { position:relative; display:grid; cursor:pointer }
+.pills label input { position:absolute; opacity:0; width:100%; height:100%; inset:0; margin:0; cursor:pointer }
+.pills label span { border:1px solid var(--rule); padding:.6rem .84rem; font-variant-numeric:tabular-nums }
+.pills input:checked + span { color:var(--navy); background:var(--gold); border-color:var(--gold); }
+.pills input:focus-visible + span { outline:2px solid var(--gold); outline-offset:4px }
+.actions { margin-top:1.5rem; display:flex; gap:.65rem; align-items:center; flex-wrap:wrap }
+.primary,.secondary { min-height:2.64rem; display:inline-flex; align-items:center; justify-content:center; gap:.9rem; padding:.53rem .85rem; font-size:.88rem; border:1px solid var(--gold); border-radius:0; transition:opacity .35s ease }
+.primary { background:var(--gold); color:var(--navy); font-weight:650 }
+.secondary { background:transparent; color:var(--gold); border-color:var(--rule) }
+.primary:hover:not(:disabled),.secondary:hover:not(:disabled) { opacity:.8 }
+.primary:disabled,.secondary:disabled { opacity:.49 }
+.formGrid { border:0; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:.32rem .8rem; min-inline-size:0 }
+.notice { padding:.72rem .85rem; border-left:2px solid var(--gold); background:var(--wine); color:var(--linen) }
+.error,.summary { color:var(--gold); font-size:.88rem }
+.floor { width:100%; height:auto; display:block; overflow:visible; max-height:28rem }
+.roomOutline { fill:none; stroke:var(--rule); stroke-width:1.2 }
+.tableShape > circle,.tableShape > rect { stroke:var(--gold); stroke-width:1.4; fill:var(--navy); }
+.tableShape[data-state="free"] > :is(circle,rect) { animation:pulse 3.8s ease-in-out infinite }
+@keyframes pulse { 50% { opacity:.65 } }
+.tableShape text { fill:var(--linen); font:500 14px var(--body); pointer-events:none }
+.tableShape[role="button"]:not([aria-disabled="true"]) { cursor:pointer }
+.tableShape[data-state="selected"] > :is(circle,rect) { fill:var(--gold) }
+.tableShape[data-state="selected"] text { fill:var(--navy) }
+.tableShape[data-state="taken"] { opacity:.54; }
+.tableShape[role="button"]:focus-visible { outline:none }
+.tableShape[role="button"]:focus-visible > :is(circle,rect) { stroke:var(--linen); stroke-width:3; }
+.mapLegend { display:flex; flex-wrap:wrap; gap:.45rem 1.2rem; margin:.7rem 0 1.15rem; font-size:.75rem }
+.mapLegend span { display:inline-flex; gap:.4rem; align-items:center }
+.mapLegend span::before { content:''; width:.7rem; height:.7rem; border:1px solid var(--gold); border-radius:50% }
+.mapLegend span[data-state="selected"]::before { background:var(--gold) }
+.mapLegend span[data-state="taken"]::before { opacity:.47 }
+.tableList { border-top:1px solid var(--rule); padding-top:.75rem }
+.tableList summary { cursor:pointer; color:var(--gold) }
+.tableList ul { list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:.4rem; padding:.7rem 0 0 }
+.tableList button { min-height:2.5rem; width:100%; border:1px solid var(--rule); background:var(--navy); text-align:left; padding:.4rem .56rem; color:var(--linen); font-size:.89rem }
+.tableList button[aria-pressed="true"] { color:var(--navy); background:var(--gold); border-color:var(--gold) }
+.tableList button:disabled { opacity:.55 }
+.tableList button small { display:block }
+.ticketArea { display:grid; gap:1.1rem; justify-items:start; perspective:850px }
+.ticket { position:relative; width:100%; padding:clamp(1rem,4.5vw,3.1rem); overflow:hidden; text-align:center; color:var(--wine);
+  background:linear-gradient(124deg,var(--gold),var(--linen) 47%,var(--gold)); outline:1px solid var(--wine); outline-offset:-8px }
+.ticket .ticketBrand { font:400 clamp(2rem,6vw,4rem)/1 var(--display) }
+.ticket h2 { font:500 clamp(1.5rem,4vw,2.8rem)/1.05 var(--body); margin:1.45rem 0 .5rem; overflow-wrap:anywhere }
+.ticketCode { border-top:1px solid var(--wine); padding-top:.65rem; margin-top:1.2rem; font-size:.76rem }
+.ticketCode code { display:block; overflow-wrap:anywhere; margin-top:.33rem; font-size:.9rem }
+.foil { position:absolute; pointer-events:none; inset:0 auto 0 -55%; width:48%; background:linear-gradient(95deg,transparent,color-mix(in srgb,var(--linen) 85%,transparent),transparent); transform:skewX(-14deg); mix-blend-mode:screen }
+.textLink { margin-top:1rem; display:inline-block; color:var(--gold) }
+.adminControls { display:flex; flex-wrap:wrap; align-items:end; gap:.5rem 1rem; margin-bottom:1.2rem }
+.adminControls > * { margin:0 }
+.adminControls > button { margin-left:auto }
+.stats { display:flex; flex-wrap:wrap; gap:1rem 2.25rem; margin-bottom:.9rem; color:var(--gold) }
+.stats strong { font-size:1.35rem }
+.adminList { border-top:1px solid var(--rule); padding-top:1.1rem; margin-top:1.4rem }
+.adminList .field { max-width:21rem }
+.tableScroll { overflow-x:auto }
+.tableScroll table { border-collapse:collapse; width:100%; text-align:left }
+.tableScroll td,.tableScroll th { border-bottom:1px solid var(--rule); padding:.65rem .52rem; min-width:4rem }
+.tableScroll td:first-child,.tableScroll td:last-child { min-width:8rem; overflow-wrap:anywhere }
+.tableScroll small { color:var(--linen) }
+.dialog { color:var(--linen); background:var(--wine); max-width:min(34rem,calc(100% - 2rem)); border:1px solid var(--gold); padding:1.5rem }
+.dialog::backdrop { background:color-mix(in srgb,var(--navy) 81%,transparent) }
+@media (max-width:520px) {
+  .steps { gap:.45rem }
+  .steps li { font-size:.7rem; gap:.28rem }
+  .formGrid,.tableList ul { grid-template-columns:1fr }
+}
+@media (prefers-reduced-motion:reduce) { .tableShape[data-state="free"] > :is(circle,rect) { animation:none } }
